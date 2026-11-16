@@ -7,18 +7,14 @@ The operation is invoked on the `AuditEvent` type using `GET /AuditEvent/$verifi
 
 Sampling runs independently of this retrieval operation.
 
-A successful response is always a searchset `Bundle` containing slim `SDHRAuditEvent` samples. In each sample, the application agent has the `dataprocessor` role and identifies the Keycloak client UUID in `who.identifier`. The separate healthworker agent carries the clinician’s HPI person identifier; an organisation agent may also be present. Use the clinician identity, patient NHI and recorded time to assess whether the clinician had a valid reason to access that patient. NHI and correlation ID are returned as string-valued `entity.detail` entries with types `nhi` and `correlationId`.
+For an existing registration, a successful response is a searchset `Bundle` containing all pending slim `SDHRAuditEvent` samples. On first enrolment, the operation starts sampling in the background and returns an informational `OperationOutcome` with code `sdhr-audit-event-sampling-in-progress`; retry retrieval later. In each sample, the application agent has the `dataprocessor` role and identifies the Keycloak client UUID in `who.identifier`. The separate healthworker agent carries the clinician’s HPI person identifier; an organisation agent may also be present. Use the clinician identity, patient NHI and recorded time to assess whether the clinician had a valid reason to access that patient. NHI and correlation ID are returned as string-valued `entity.detail` entries with types `nhi` and `correlationId`.
 
 Samples:
 - are pending verification
 - belong to the authenticated `client_id`
 - have not already been marked as verified by the data viewer application
 
-The operation supports optional paging parameters:
-- `_count` to limit the maximum number of samples returned in a single response
-- `_getpagesoffset` to skip a number of matching samples before returning results
-
-Only these paging parameters are forwarded to the sample search. The server fixes the client and pending-verification filters. Follow the returned paging links, which point back to this operation; links may be relative in the development environment. An empty searchset Bundle means no pending samples are currently available.
+The operation does not accept paging parameters. Requests containing `_count` or `_getpagesoffset` are rejected with HTTP 400. The server fixes the client and pending-verification filters and returns all matching samples in one response, with `Bundle.total` equal to the number of entries and no continuation links. An empty searchset Bundle means no pending samples are currently available. Internal snapshot retrieval is bounded by execution time, record count and response size; if a complete response cannot be returned, the operation returns an error `OperationOutcome`, never a successful partial Bundle.
 
 The required operation scope is `https://fhir-ig.digital.health.nz/sdhr/OperationDefinition/SDHRVerificationSamplesOperation`. Generic AuditEvent read, search and write routes are unavailable.
 """
@@ -34,26 +30,12 @@ Usage: #definition
 * instance = false
 * resource[0] = #AuditEvent
 
-* parameter[0].name = #_count
-* parameter[=].use = #in
-* parameter[=].min = 0
-* parameter[=].max = "1"
-* parameter[=].type = #integer
-* parameter[=].documentation = "Optional page size. Limits the maximum number of sampled AuditEvent resources returned in the Bundle."
-
-* parameter[+].name = #_getpagesoffset
-* parameter[=].use = #in
-* parameter[=].min = 0
-* parameter[=].max = "1"
-* parameter[=].type = #integer
-* parameter[=].documentation = "Optional zero-based starting offset. Skips the specified number of matching sampled AuditEvent resources before returning results."
-
-* parameter[+].name = #return
+* parameter[0].name = #return
 * parameter[=].use = #out
 * parameter[=].min = 1
 * parameter[=].max = "1"
 * parameter[=].type = #Bundle
-* parameter[=].documentation = "A searchset Bundle of slim AuditEvent resources conforming to SDHRAuditEvent for the authenticated client, including an empty Bundle when no samples are pending. Bundle paging links return to this operation."
+* parameter[=].documentation = "All pending slim AuditEvent resources conforming to SDHRAuditEvent for the authenticated client in one searchset Bundle, including an empty Bundle when no samples are pending. The total equals the number of entries; no paging links are returned. First enrolment returns an informational OperationOutcome instead."
 
 Instance: SDHRVerificationSubmissionsOperation
 InstanceOf: OperationDefinition

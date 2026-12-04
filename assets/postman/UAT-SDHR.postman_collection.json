@@ -1193,7 +1193,7 @@
                   "request": {
                     "method": "GET",
                     "header": [],
-                    "url": "{{BASE_URL}}/Condition?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&code=http://snomed.info/sct|38341003",
+                    "url": "{{BASE_URL}}/Condition?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&code=http://snomed.info/sct%7C38341003",
                     "auth": {
                       "type": "noauth"
                     },
@@ -1445,7 +1445,7 @@
                   "request": {
                     "method": "GET",
                     "header": [],
-                    "url": "{{BASE_URL}}/Immunization?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&target-disease=http://snomed.info/sct|14189004",
+                    "url": "{{BASE_URL}}/Immunization?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&target-disease=http://snomed.info/sct%7C14189004",
                     "auth": {
                       "type": "noauth"
                     },
@@ -1797,7 +1797,7 @@
                   "request": {
                     "method": "GET",
                     "header": [],
-                    "url": "{{BASE_URL}}/Immunization?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&status-reason=http://terminology.hl7.org/CodeSystem/immunization-status-reason|PATOBJ",
+                    "url": "{{BASE_URL}}/Immunization?patient={{NHI_REFERENCE_BASE}}/Patient/{{TEST_NHI}}&status-reason=http://terminology.hl7.org/CodeSystem/immunization-status-reason%7CPATOBJ",
                     "auth": {
                       "type": "noauth"
                     },

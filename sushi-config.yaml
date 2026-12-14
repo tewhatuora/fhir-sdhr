@@ -101,6 +101,8 @@ pages:
     title: Postman Onboarding
   test-data.md:
     title: Test Data
+  release-notes.md:
+    title: Release Notes
 #
 #
 # The parameters property represents IG.definition.parameter. Rather
@@ -151,6 +153,7 @@ menu:
     Download IG: full-ig.zip
     Postman Onboarding: postman.html
     Test Data: test-data.html
+    Release Notes: release-notes.html
 
 # ╭───────────────────────────Less Common Implementation Guide Properties──────────────────────────╮
 # │  Uncomment the properties below to configure additional properties on the ImplementationGuide  │

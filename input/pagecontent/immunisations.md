@@ -71,12 +71,14 @@ For this patient search, AIR returns the patient's full immunisation history in 
 
 Other parameters and modifiers, or unsupported date comparators, return HTTP 400. In particular, `_count`, `_include` and `_revinclude` are not accepted. Records marked `entered-in-error` are removed from search results. Records without a parseable occurrence date sort last in descending order and first in ascending order.
 
-Because AIR returns the full patient history in one response, SDHR does not retrieve extra pages or create SDHR pages. Any paging links supplied by AIR are passed through without rewriting them for the local filters; their presence does not mean SDHR implements pagination. Normally, `Bundle.total` is the number of visible Immunization entries after filtering. If AIR supplies `meta.security`, SDHR retains AIR's total, or uses zero when AIR omits it; the total may therefore differ from the number of visible entries.
+Because AIR returns the full patient history in one response, SDHR does not retrieve extra pages or create SDHR pages. Any paging links supplied by AIR are passed through without rewriting them for the local filters; their presence does not mean SDHR implements pagination. SDHR preserves AIR's `Bundle.total` when supplied rather than recalculating it after local or consent filtering, so `Bundle.total` may differ from the number of visible entries.
 
 ### Restricted access responses
 {: .underlined}
 
-Global SDHR participation checks apply across linked NHIs, while AIR applies its own Restricted Access rules. When AIR returns `Bundle.meta.security` code `REDACTED`, SDHR preserves it. Existing AIR outcome entries are retained. If AIR supplies no outcome entry, SDHR adds an informational `OperationOutcome` with issue code `informational` and details code `sdhr-records-withheld-at-source` from `https://fhir-ig.digital.health.nz/sdhr/CodeSystem/sdhr-outcome-codes`.
+Global SDHR opt-outs and `SDHRImmunisations` domain opt-outs apply across the patient's linked NHI group (including any additional linked NHIs returned by AIR). Facility opt-outs remove immunisations whose `location` matches an opted-out facility; whenever a facility opt-out exists for the group, SDHR includes an informational `OperationOutcome` with details code `sdhr-records-withheld-at-source` from `https://fhir-ig.digital.health.nz/sdhr/CodeSystem/sdhr-outcome-codes`, and adds `Bundle.meta.security` code `REDACTED` if entries were removed.
+
+AIR also applies its own Restricted Access rules. When AIR returns `Bundle.meta.security` code `REDACTED`, SDHR preserves it. Existing AIR outcome entries are retained. If AIR supplies no outcome entry, SDHR adds an informational `OperationOutcome` with issue code `informational` and details code `sdhr-records-withheld-at-source`.
 
 Consumers must inspect Bundle security metadata and outcome entries before interpreting an empty result as an absence of immunisation records.
 

@@ -1,6 +1,6 @@
 Instance: OperationOutcomeParticipatePreferencesNotKnown
 InstanceOf: OperationOutcome
-Description: "Example OperationOutcome where a patient has not indicated their participation preferences for the Shared Digital Health Record service."
+Description: "Example OperationOutcome returned on a write request when no participation preferences are recorded for the patient at the facility."
 Usage: #example
 * issue[0].severity = #information
 * issue[0].code = #informational

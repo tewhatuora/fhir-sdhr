@@ -82,6 +82,13 @@ The Shared Digital Health Record FHIR API supports the [FHIR search pattern](htt
 
 Supported search parameters are listed in the [API Capability Statement](./CapabilityStatement-SDHRCapabilityStatement.html#resourcesCap1).
 
+Key search and read rules:
+
+- **Unknown participation preferences:** Reads and searches for a patient with no recorded participation preferences (globally or for a facility) default to opt-in. SDHR returns HTTP `200` with any permitted records, or an empty `Bundle` if none exist. Only write requests (`POST`, `PUT`) return HTTP `403` with `sdhr-participation-status-unknown`.
+- **Excluded clinical statuses:** Primary-care searches exclude records with invalid statuses — `verificationStatus` of `entered-in-error` for `Condition` and `AllergyIntolerance`, and `status` of `entered-in-error` or `cancelled` for `Observation`.
+- **Default sort orders:** When `_sort` is omitted, primary-care searches return results ordered by `clinical-status,highlighted` for `Condition`, `clinical-status,criticality` for `AllergyIntolerance`, and `-effective` for `Observation`.
+- **Unsupported interactions & non-production NHIs:** Versioned reads (`/_history/{vid}`) are not supported. Non-production environments reject production NHIs.
+
 Medication and immunisation searches have source-specific filters, ordering, linked resources, paging and privacy responses. See [medication search and paging behaviour](./medications.html#search-and-paging-behaviour) and [immunisation search and result behaviour](./immunisations.html#search-and-result-behaviour).
 
 See below for some example search queries.

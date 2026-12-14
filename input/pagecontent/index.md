@@ -55,6 +55,7 @@ To begin integrating with SDHR:
 - Explore the [FHIR artifacts](./artifacts.html) and [data models](./data-models.html).
 - Review the requirements for systems [accessing](./compliance-requirements-reading.html) or [contributing](./compliance-requirements.html) SDHR information.
 - Follow [Postman onboarding](./postman.html) to download the collection and example environment, configure your client and scopes, and send test requests.
+- Review the [release notes](./release-notes.html) for API and behavioural changes across service releases.
 
 ### Additional information
 {: .underlined}

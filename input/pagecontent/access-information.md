@@ -121,6 +121,7 @@ The detailed structure, validation rules, and technical implementation of reques
 #### Response and error handling
 
 - A successful search returns a FHIR `Bundle`; a successful read returns the requested resource.
+- When SDHR has no recorded participation preferences for a patient (globally or for a facility), reads and searches default to opt-in and return HTTP `200` with any permitted records, or an empty `Bundle` if none exist. They do not return `403 sdhr-participation-status-unknown` (which applies to writes).
 - A successful `$participation-status` request returns a FHIR `Parameters` resource containing only `hnzParticipationIndicator`. A patient with no recorded global preference returns `true`.
 - If `hnzParticipationIndicator` is `false`, the SEHR must treat the patient as globally opted out and indicate this to the end user.
 - An empty result may mean that SDHR has no matching information available to the requester. It must not be presented as proof that the clinical information does not exist.

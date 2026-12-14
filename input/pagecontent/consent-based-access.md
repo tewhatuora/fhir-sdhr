@@ -12,6 +12,14 @@ Other or missing global opt-out reasons retain the generic global-denial outcome
 
 For clarity, in general, the `Consent` scope is not available to consuming application and should be considered an administrative function.
 
+### Unknown participation preferences
+
+When SDHR has no recorded `Consent` for a patient, or no recorded preference for a specific facility:
+
+- **Reads and searches** default to opt-in. SDHR returns any permitted records, or HTTP `200` with an empty `Bundle` if none exist. Reading or searching does not create or update a `Consent` resource.
+- **Write requests (`POST`, `PUT`)** require a recorded facility participation preference and return HTTP `403` with `sdhr-participation-status-unknown` until `$participate` is called for that patient and facility.
+
+Explicit global opt-outs (on any linked NHI), domain opt-outs, facility opt-outs, and confidentiality controls always apply.
 
 ### Domain participation
 

@@ -65,16 +65,7 @@ Medication and immunisation information is read-only through SDHR. It is sourced
 | `$verification-submissions` | `POST /AuditEvent/$verification-submissions` | [SDHR Verification Submissions Operation](./OperationDefinition-SDHRVerificationSubmissionsOperation.html) | Draft | [Access verification operations](#access-verification-operations) |
 {: .grid}
 
-### Logical view
-{: .underlined}
-
 <!-- markdownlint-disable MD033 -->
-<div width="100%">
-<!-- Generated from `input/images-source/api-logical-overview.plantuml` -->
-{% include api-logical-overview.svg %}
-</div>
-<br clear="all">
-
 ### API search behaviour
 {: .underlined}
 

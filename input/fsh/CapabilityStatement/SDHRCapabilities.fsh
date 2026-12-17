@@ -428,6 +428,7 @@ The operation returns a `Parameters` resource containing only `hnzParticipationI
 * rest.resource[=].extension[=].extension[=].valueCode = #SHALL
 * rest.resource[=].extension[=].extension[+].url = "required"
 * rest.resource[=].extension[=].extension[=].valueString = "patient"
+* rest.resource[=].searchInclude[0] = "Location"
 // Only the search parameters and modifiers described below are accepted. Any other parameter, modifier
 // or date comparator is rejected with a 400 OperationOutcome (it is not silently
 // ignored).

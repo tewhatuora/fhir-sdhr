@@ -62,16 +62,28 @@ For this patient search, AIR returns the patient's full immunisation history in 
 | Parameter | Supported behaviour |
 | --- | --- |
 | `date` | Occurrence date filter, applied by SDHR. Supports `eq`, `ge`, `gt`, `le` and `lt`; repeat the parameter for a range. Unprefixed values use `eq`, matching the UTC calendar day. |
-| `location` | Facility identifier or reference, applied by SDHR. |
+| `location` | Filter immunisations by facility identifier or reference. SDHR applies this filter. |
+| `_include` | Use `_include=Location` to request the associated Location resources from AIR. |
 | `vaccine-code` | Token match against `vaccineCode` using `system\|code` or bare `code`. |
 | `product` | Token match against the AIR administered-product extension, using `system\|code` or bare `code`; distinct from `vaccine-code`. |
 | `vaccine-code:text`, `product:text` | Case-insensitive substring match against the relevant concept text or coding display, applied by SDHR. |
 | `target-disease`, `status`, `status-reason` | Forwarded to AIR. |
 | `_sort` | Applied locally by SDHR: `date` for oldest first or `-date` for newest first. Default: newest first. |
 
-Other parameters and modifiers, or unsupported date comparators, return HTTP 400. In particular, `_count`, `_include` and `_revinclude` are not accepted. Records marked `entered-in-error` are removed from search results. Records without a parseable occurrence date sort last in descending order and first in ascending order.
+Other parameters and modifiers, or unsupported date comparators, return HTTP 400. In particular, `_count`, `_include:iterate` and `_revinclude` are not accepted. Records marked `entered-in-error` are removed from search results. Records without a parseable occurrence date sort last in descending order and first in ascending order.
 
 Because AIR returns the full patient history in one response, SDHR does not retrieve extra pages or create SDHR pages. Any paging links supplied by AIR are passed through without rewriting them for the local filters; their presence does not mean SDHR implements pagination. SDHR preserves AIR's `Bundle.total` when supplied rather than recalculating it after local or consent filtering, so `Bundle.total` may differ from the number of visible entries.
+
+### Include vaccination locations
+{: .underlined}
+
+To retrieve the locations alongside a patient's immunisations, add `_include=Location` to the search URL. You can combine it with the `location` filter.
+
+`GET /Immunization?patient=https%3A%2F%2Fapi.hip.digital.health.nz%2Ffhir%2Fnhi%2Fv1%2FPatient%2FZKC7284&_include=Location`
+
+SDHR forwards each `_include` value to AIR in the query string. Only Location resources are returned as includes. In the response Bundle, look for entries with `search.mode = include`. These entries retain AIR's `fullUrl` and do not count towards `Bundle.total`.
+
+When SDHR filters out immunisations or facility opt-outs apply, it returns only locations linked to remaining matches. A shared location can still appear if a visible immunisation references it and the patient has not opted out of that facility.
 
 ### Restricted access responses
 {: .underlined}

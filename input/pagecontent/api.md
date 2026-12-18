@@ -77,12 +77,32 @@ Key search and read rules:
 
 - **Unknown participation preferences:** Reads and searches for a patient with no recorded participation preferences (globally or for a facility) default to opt-in. SDHR returns HTTP `200` with any permitted records, or an empty `Bundle` if none exist. Only write requests (`POST`, `PUT`) return HTTP `403` with `sdhr-participation-status-unknown`.
 - **Excluded clinical statuses:** Primary-care searches exclude records with invalid statuses — `verificationStatus` of `entered-in-error` for `Condition` and `AllergyIntolerance`, and `status` of `entered-in-error` or `cancelled` for `Observation`.
-- **Default sort orders:** When `_sort` is omitted, primary-care searches return results ordered by `clinical-status,highlighted` for `Condition`, `clinical-status,criticality` for `AllergyIntolerance`, and `-effective` for `Observation`.
 - **Unsupported interactions & non-production NHIs:** Versioned reads (`/_history/{vid}`) are not supported. Non-production environments reject production NHIs.
 
 Medication and immunisation searches have source-specific filters, ordering, linked resources, paging and privacy responses. See [medication search and paging behaviour](./medications.html#search-and-paging-behaviour) and [immunisation search and result behaviour](./immunisations.html#search-and-result-behaviour).
 
-See below for some example search queries.
+#### Sorting search results
+
+Omit `_sort` to use the default order for the resource. Supplying `_sort` replaces that order. Use a field name for ascending order or prefix it with `-` for descending order. For dates, ascending means oldest first and descending means newest first.
+
+| Resource | Default when `_sort` is omitted | Accepted sort fields |
+| --- | --- | --- |
+| Condition | `clinical-status,highlighted` | `clinical-status`, `highlighted`, `category`, `recorded-date`, `abatement-date`, `clientlastupdated`, `_lastUpdated` |
+| AllergyIntolerance | `clinical-status,criticality` | `clinical-status`, `criticality`, `category`, `date`, `last-date`, `clientlastupdated`, `_lastUpdated` |
+| Observation | `-effective` | `effective`, `issued`, `date`, `value-date`, `clientlastupdated`, `_lastUpdated` |
+| Immunization | `-date` | `date` |
+| MedicationRequest | `-authoredon` | `authoredon` |
+| MedicationDispense | `-whenprepared` | `whenprepared`, `whenhandedover` |
+{: .grid}
+
+For Condition, AllergyIntolerance and Observation, separate fields with commas in a single `_sort` parameter. Each subsequent field breaks ties in the preceding fields. For example, `_sort=clinical-status,-recorded-date` groups conditions by clinical status and puts the most recently recorded conditions first within each group. For immunisation and medication searches, specify one field.
+
+SDHR uses the following clinical order by default.
+
+- **Condition** — `active`, `recurrence`, `relapse`, `remission`, then `inactive`. Within each status, highlighted conditions appear first.
+- **AllergyIntolerance** — `active`, `resolved`, then `inactive`. Within each status, criticality runs from `high` to `unable-to-assess` to `low`.
+
+For AllergyIntolerance, `date` sorts by the date recorded and `last-date` by the last occurrence. Sorting by Condition `onset-date` or AllergyIntolerance `onset` returns HTTP 400.
 
 #### Search for Conditions by patient and source
 
